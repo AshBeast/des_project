@@ -16,29 +16,28 @@ def ip_inv_permute(block64_hex: str) -> str:
     return bits_to_hex(pb).zfill(16)
 
 def des_encrypt_block(block_hex: str, key_hex: str) -> str:
-    if len(block_hex) != 16 or len(key_hex) != 16:
-        raise ValueError("Block and key must be 16 hex chars each.")
     ip = ip_permute(block_hex)
     L, R = split_block(ip)
+    
     round_keys = key_schedule_round_keys(key_hex)
-
+    # # --- Task 2: print state each round ---
+    # print(f"[ROUND {0}] = {block_hex}")
     for i in range(16):
         f_out = f_function(R, round_keys[i])
-        new_R = bits_to_hex(bin(int(hex_to_bits(L),2) ^ int(hex_to_bits(f_out),2))[2:].zfill(32)).zfill(8)  # keeps parity with xor_hex
-        # simpler/readable: new_R = xor_hex(L, f_out)
-        # using the helper:
         from .bitutils import xor_hex
         new_R = xor_hex(L, f_out)
+        # # --- Task 2: print state each round ---
+        # print(f"[ROUND {i+1}] = {R + new_R}")
         L, R = R, new_R
+
 
     preoutput = R + L
     return ip_inv_permute(preoutput)
 
 def des_decrypt_block(block_hex: str, key_hex: str) -> str:
-    if len(block_hex) != 16 or len(key_hex) != 16:
-        raise ValueError("Block and key must be 16 hex chars each.")
     ip = ip_permute(block_hex)
     L, R = split_block(ip)
+    #[::-1] flips the order of the keys so K16, K15...
     round_keys = key_schedule_round_keys(key_hex)[::-1]
 
     for i in range(16):

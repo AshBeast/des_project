@@ -10,6 +10,7 @@ def key_schedule_round_keys(key64_hex: str) -> list[str]:
     if len(key64_hex) != 16:
         raise ValueError("Key must be 16 hex chars (64 bits).")
     k_bits = hex_to_bits(key64_hex)         # 64b
+
     k56 = permute(k_bits, PC1)              # 56b
     C, D = k56[:28], k56[28:]
 

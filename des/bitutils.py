@@ -25,7 +25,6 @@ def split_block(block_hex: str) -> tuple[str, str]:
     return block_hex[:8], block_hex[8:]
 
 def xor_hex(a: str, b: str) -> str:
-    """Manual bitwise XOR on hex strings (pedagogical)."""
     a_bits = hex_to_bits(a)
     b_bits = hex_to_bits(b)
     out_bits = []
